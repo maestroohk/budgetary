@@ -1,0 +1,321 @@
+<title>Budgetary Study Roadmap</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: single reading column; phases run as a vertical ledger, each phase a row with its own running "balance" of skills */
+:root {
+  --bg: #f6f8f7; --surface: #ffffff; --fg: #15201c; --muted: #5a6b64; --line: #d9e2de;
+  --accent: #0f7a5a; --accent-soft: #e2f2ec; --code-bg: #eef3f1; --warn: #9a5b00;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1513; --surface: #161e1b; --fg: #e4ece8; --muted: #93a49d; --line: #2a3632;
+  --accent: #4fc79c; --accent-soft: #19322a; --code-bg: #1c2622; --warn: #e0a54a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1513; --surface: #161e1b; --fg: #e4ece8; --muted: #93a49d; --line: #2a3632;
+  --accent: #4fc79c; --accent-soft: #19322a; --code-bg: #1c2622; --warn: #e0a54a; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 920px; margin: 0 auto; padding-block: 48px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 56px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -0.02em; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.muted { color: var(--muted); }
+code, pre { font-family: var(--mono); font-size: 13px; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+
+/* Hero */
+header { display: flex; flex-direction: column; gap: 16px; }
+.lede { font-size: 1.15rem; color: var(--muted); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+
+/* Statement-style feature table */
+.statement { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.statement th, .statement td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.statement th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.statement tr:last-child td { border-bottom: 0; }
+.statement td.ph { font-family: var(--mono); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.table-scroll { overflow-x: auto; }
+
+/* Architecture */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.two > * { min-width: 0; }
+pre.tree { background: var(--code-bg); padding: 16px; border-radius: 8px; overflow-x: auto; margin: 0; line-height: 1.5; }
+.layer-notes { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.layer-notes li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 10px; }
+.layer-notes b { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+
+/* Lesson loop */
+.loop { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; counter-reset: step; }
+.loop div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.loop b { font-family: var(--display); }
+.loop span { font-size: 13px; color: var(--muted); }
+
+/* Phases */
+.phases { display: flex; flex-direction: column; gap: 0; border-left: 2px solid var(--line); margin-left: 8px; }
+.phase { position: relative; padding: 0 0 32px 28px; display: flex; flex-direction: column; gap: 10px; }
+.phase::before { content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); }
+.phase .num { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.06em; }
+.phase .proj { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.lessons { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.lessons li { display: grid; grid-template-columns: 3rem 1fr; gap: 8px; }
+.lessons .id { font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.drill { font-size: 14px; background: var(--accent-soft); border-radius: 6px; padding: 8px 12px; max-width: 65ch; }
+.drill b { color: var(--accent); }
+
+/* Core 20% */
+.core { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.core div { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 10px 12px; font-size: 14px; }
+.core code { background: none; padding: 0; color: var(--accent); }
+
+/* Any-laptop steps */
+.steps { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: 10px; max-width: 70ch; }
+pre.cmd { background: var(--code-bg); padding: 10px 14px; border-radius: 6px; overflow-x: auto; margin: 6px 0 0; }
+.note { border-left: 3px solid var(--warn); padding: 6px 12px; font-size: 14px; max-width: 65ch; }
+
+@media (max-width: 720px) {
+  .two { grid-template-columns: 1fr; }
+  .loop { grid-template-columns: 1fr 1fr; }
+  .layer-notes li { grid-template-columns: 1fr; gap: 0; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Learn C# by building one app, by hand</div>
+    <h1>Budgetary</h1>
+    <p class="lede">A personal finance app that starts as a console program and grows into a tested, database-backed web API with a web UI, a rules engine and a reusable money library. Every line is typed by you.</p>
+    <div class="facts">
+      <span class="chip">.NET 10 LTS</span><span class="chip">C# 14</span><span class="chip">13 phases · 61 lessons</span><span class="chip">xUnit · EF Core · ASP.NET Core · Blazor</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="eyebrow">What the app does</div>
+    <h2>Features, and the phase that adds them</h2>
+    <div class="table-scroll">
+    <table class="statement">
+      <thead><tr><th>Phase</th><th>Feature</th><th>Why it matters in fintech</th></tr></thead>
+      <tbody>
+        <tr><td class="ph">1</td><td>Record income and expenses from a console menu</td><td>Money is always <code>decimal</code>, never <code>double</code></td></tr>
+        <tr><td class="ph">2</td><td>Accounts, categories and a <code>Money</code> type with currency</td><td>Value objects stop you adding USD to UGX</td></tr>
+        <tr><td class="ph">3</td><td>Monthly budgets per category, built test-first</td><td>Financial rules need tests before they ship</td></tr>
+        <tr><td class="ph">4</td><td>Spending reports: by month, by category, top merchants</td><td>LINQ is how C# teams query data day to day</td></tr>
+        <tr><td class="ph">5</td><td>Import bank statements from CSV, save to JSON</td><td>Real data is messy: cultures, formats, bad rows</td></tr>
+        <tr><td class="ph">7</td><td>Persist everything in a database</td><td>Transactions and concurrency protect balances</td></tr>
+        <tr><td class="ph">8</td><td>REST API with auth</td><td>Most fintech C# work is backend APIs</td></tr>
+        <tr><td class="ph">9</td><td>Double-entry ledger, transfers, recurring payments, FX rates</td><td>Idempotency, audit trails, rounding rules</td></tr>
+        <tr><td class="ph">10</td><td>Web dashboard</td><td>Same core, new front end</td></tr>
+        <tr><td class="ph">11</td><td>Auto-categorisation rules engine and a NuGet money library</td><td>Engines and libraries are just well-designed C#</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">How the code is organised</div>
+    <h2>Where the solution ends up</h2>
+    <p class="muted">You start with one console project. Each layer is split out the moment you need it, so you learn why it exists, not just that it exists.</p>
+    <pre class="mermaid">
+flowchart LR
+  Cli[Budgetary.Cli] --> App[Budgetary.Application]
+  Api[Budgetary.Api] --> App
+  Web[Budgetary.Web] --> Api
+  App --> Domain[Budgetary.Domain]
+  Infra[Budgetary.Infrastructure] --> App
+  Infra --> Db[(SQLite / Postgres)]
+  Domain --> Money[Budgetary.Money]
+  Tests[tests/*] -.-> Domain
+  Tests -.-> App
+  Tests -.-> Api
+    </pre>
+    <div class="two">
+      <pre class="tree">budgetary/
+├─ CLAUDE.md          teaching rules
+├─ docs/ROADMAP.md    your progress
+├─ Budgetary.slnx
+├─ src/
+│  ├─ Budgetary.Money/
+│  ├─ Budgetary.Domain/
+│  ├─ Budgetary.Application/
+│  ├─ Budgetary.Infrastructure/
+│  ├─ Budgetary.Cli/
+│  ├─ Budgetary.Api/
+│  └─ Budgetary.Web/
+└─ tests/
+   ├─ Budgetary.Domain.Tests/
+   ├─ Budgetary.Application.Tests/
+   └─ Budgetary.Api.Tests/</pre>
+      <ul class="layer-notes">
+        <li><b>Domain</b><span>Accounts, transactions, budgets and their rules. No database, no web, no files.</span></li>
+        <li><b>Application</b><span>Use cases such as "record expense" or "transfer funds". Talks to interfaces.</span></li>
+        <li><b>Infrastructure</b><span>EF Core, CSV import, FX rate HTTP client. Implements the interfaces.</span></li>
+        <li><b>Cli / Api / Web</b><span>Thin entry points. They call the Application layer and format the result.</span></li>
+        <li><b>Money</b><span>A small library you publish as a NuGet package in phase 11.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Every lesson runs the same loop</div>
+    <h2>How muscle memory gets built</h2>
+    <div class="loop">
+      <div><b>Type</b><span>Claude gives one small section. You type it, never paste.</span></div>
+      <div><b>Run</b><span><code>dotnet run</code> or <code>dotnet test</code> after every section.</span></div>
+      <div><b>Explain</b><span>Say back what each line does in one sentence.</span></div>
+      <div><b>Break</b><span>Change something on purpose and read the compiler error.</span></div>
+      <div><b>Retype</b><span>Delete the file and write it again from memory.</span></div>
+    </div>
+    <p class="note">Each phase ends with a drill: rebuild that phase's main feature in a blank file without looking. If you can't, repeat the drill the next day before moving on.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">The roadmap</div>
+    <h2>Thirteen phases, each built on the last</h2>
+    <div class="phases" id="phases"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">The 20% you'll use 80% of the time</div>
+    <h2>Drill these until they're automatic</h2>
+    <div class="core">
+      <div><code>class</code> / <code>record</code> / <code>interface</code> with properties and constructors</div>
+      <div><code>List&lt;T&gt;</code>, <code>Dictionary&lt;K,V&gt;</code>, <code>foreach</code></div>
+      <div>LINQ: <code>Where Select GroupBy Sum OrderBy FirstOrDefault</code></div>
+      <div><code>switch</code> expressions and pattern matching</div>
+      <div><code>async</code> / <code>await</code> with <code>Task</code> and <code>CancellationToken</code></div>
+      <div><code>try</code> / <code>catch</code>, guard clauses, nullable reference types</div>
+      <div>Dependency injection: <code>AddScoped</code>, constructor injection</div>
+      <div>A minimal API endpoint: <code>app.MapPost(...)</code></div>
+      <div>An EF Core <code>DbContext</code>, a query and <code>SaveChangesAsync</code></div>
+      <div>An xUnit <code>[Fact]</code> and <code>[Theory]</code> in Arrange-Act-Assert</div>
+      <div><code>decimal</code>, <code>Math.Round</code> and <code>MidpointRounding</code></div>
+      <div><code>dotnet new</code>, <code>add reference</code>, <code>build</code>, <code>test</code>, <code>run</code></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Work laptop, home laptop, either one</div>
+    <h2>Picking up where you left off</h2>
+    <p class="muted">Your progress lives in the Git repo, not in a chat. This page is on claude.ai, so it opens on any device where you're signed in.</p>
+    <ol class="steps">
+      <li><b>Once:</b> push the repo to a private GitHub repository.</li>
+      <li><b>On the other laptop:</b> install the .NET 10 SDK, Git and VS Code (with the C# Dev Kit) or Rider, then clone the repo.
+        <pre class="cmd">git clone https://github.com/&lt;you&gt;/budgetary.git</pre></li>
+      <li><b>Start each session</b> by pulling, then open Claude Code in the folder and say <code>continue Budgetary</code>. <code>CLAUDE.md</code> tells Claude how to teach you, and <code>docs/ROADMAP.md</code> tells it which lesson is next.
+        <pre class="cmd">git pull</pre></li>
+      <li><b>End each session</b> by ticking the lesson in <code>docs/ROADMAP.md</code> and committing.
+        <pre class="cmd">git add . ; git commit -m "Lesson 1.2: types and money" ; git push</pre></li>
+    </ol>
+    <p class="note">Forgot to push from the other machine? Your code is stuck there. Make <code>git push</code> the last thing you type every session.</p>
+  </section>
+</div>
+
+<script>
+const phases = [
+  { n: 0, t: "Setup and tooling", p: "your machine", l: [
+    "Install the .NET 10 SDK, an editor and Git",
+    "The dotnet CLI: new, build, run, sln, add reference",
+    "Git basics: init, commit, push, pull" ],
+    d: "Create a solution with a console project from the terminal without notes." },
+  { n: 1, t: "C# foundations", p: "src/Budgetary.Cli", l: [
+    "Hello Budgetary: Program.cs, Console, string interpolation",
+    "Types and money: int, decimal vs double, bool, var, const, DateOnly",
+    "Control flow: if, switch expressions, loops, a menu loop",
+    "Methods: parameters, return values, static, expression bodies",
+    "Collections: arrays, List<T>, Dictionary<K,V>",
+    "Parsing and errors: TryParse, exceptions, nullable reference types" ],
+    d: "Rebuild the console menu that adds expenses and prints a balance." },
+  { n: 2, t: "Object-oriented modelling", p: "src/Budgetary.Domain", l: [
+    "Classes, constructors, properties, encapsulation: Account",
+    "Records, immutability and enums: Transaction, TransactionType",
+    "Value objects: a Money type with currency, equality and operators",
+    "Interfaces and polymorphism: ITransactionRepository",
+    "Class libraries, namespaces, access modifiers: extract Domain",
+    "SOLID in practice and the Result pattern" ],
+    d: "Write Money and Account from memory, including the rule that blocks mixing currencies." },
+  { n: 3, t: "Testing", p: "tests/Budgetary.Domain.Tests", l: [
+    "xUnit: Fact, Theory, Arrange-Act-Assert",
+    "Testing Money and Account, including rounding edge cases",
+    "Fakes and mocks with NSubstitute",
+    "Test-driven development: monthly category budgets" ],
+    d: "Test-drive a new rule: an account cannot go below its overdraft limit." },
+  { n: 4, t: "LINQ, generics and functional C#", p: "Reports", l: [
+    "Lambdas, Func, Action and delegates",
+    "LINQ: Where, Select, GroupBy, Sum, OrderBy for spending reports",
+    "Generics: generic methods, classes and constraints",
+    "Extension methods and advanced pattern matching",
+    "Events: raise BudgetExceeded" ],
+    d: "Write a 'spending by category this month' report in one LINQ query." },
+  { n: 5, t: "Files, JSON and async", p: "Import and save", l: [
+    "File I/O, paths, using and IDisposable",
+    "Import a bank CSV statement, with CultureInfo and bad rows",
+    "System.Text.Json: save and load your data",
+    "async/await, Task, CancellationToken, IAsyncEnumerable" ],
+    d: "Write an async CSV importer that skips and reports invalid rows." },
+  { n: 6, t: "App structure: DI, configuration, logging", p: "src/Budgetary.Application", l: [
+    "The Generic Host and dependency injection lifetimes",
+    "Configuration, appsettings.json, the options pattern, user secrets",
+    "ILogger and structured logging",
+    "Use cases as application services" ],
+    d: "Wire a new use case into DI and log its result with structured fields." },
+  { n: 7, t: "Databases with EF Core", p: "src/Budgetary.Infrastructure", l: [
+    "DbContext, entities and SQLite",
+    "Migrations, relationships, value conversions for Money",
+    "Efficient queries: tracking, Include, projections, paging",
+    "Database transactions and optimistic concurrency",
+    "Integration tests against a real database" ],
+    d: "Add a new entity, its migration and a paged query from scratch." },
+  { n: 8, t: "Web API with ASP.NET Core", p: "src/Budgetary.Api", l: [
+    "Minimal APIs: routes, endpoints, request and response DTOs",
+    "Validation, ProblemDetails and error-handling middleware",
+    "OpenAPI and .http request files",
+    "Authentication with JWT and authorization policies",
+    "API integration tests with WebApplicationFactory" ],
+    d: "Build a full CRUD endpoint group for categories with validation and a test." },
+  { n: 9, t: "Fintech-grade backend", p: "Ledger and payments", l: [
+    "Double-entry ledger: every journal entry balances",
+    "Idempotency keys for transfers",
+    "Multi-currency and rounding: MidpointRounding.ToEven",
+    "Audit trail and immutable history",
+    "Background services: recurring payments and the outbox pattern",
+    "Resilient HTTP: HttpClientFactory, retries, an FX rate API" ],
+    d: "Implement an idempotent transfer that writes balanced ledger entries in one transaction." },
+  { n: 10, t: "User interfaces", p: "src/Budgetary.Web", l: [
+    "Blazor components, parameters and binding",
+    "Forms, validation and calling the API",
+    "A dashboard with charts and state",
+    "Optional: a desktop app with Avalonia on the same core" ],
+    d: "Build a page that lists transactions with a filter, end to end." },
+  { n: 11, t: "Libraries, engines and performance", p: "src/Budgetary.Money", l: [
+    "Package Budgetary.Money as a NuGet library with XML docs and versioning",
+    "A categorisation rules engine using the strategy pattern",
+    "Performance: Span<T>, allocations, BenchmarkDotNet",
+    "Concurrency: Parallel, Channels, locks and thread safety" ],
+    d: "Add a new rule type to the engine and prove it with a benchmark and a test." },
+  { n: 12, t: "Ship it", p: "Docker and CI", l: [
+    "Containerise the API with Docker",
+    "GitHub Actions: build and test on every push",
+    "Health checks and OpenTelemetry",
+    "Capstone: build savings goals end to end, without AI" ],
+    d: "The capstone is the drill. If you can ship it alone, you're done." }
+];
+const host = document.getElementById("phases");
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+host.innerHTML = phases.map(ph => `
+  <div class="phase">
+    <div class="num">PHASE ${ph.n} · <span class="proj">${esc(ph.p)}</span></div>
+    <h3>${esc(ph.t)}</h3>
+    <ul class="lessons">${ph.l.map((x, i) => `<li><span class="id">${ph.n}.${i + 1}</span><span>${esc(x)}</span></li>`).join("")}</ul>
+    <div class="drill"><b>Drill:</b> ${esc(ph.d)}</div>
+  </div>`).join("");
+</script>

@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Budgetary.Cli/Budgetary.Cli.csproj" />
+  </Folder>
+</Solution>
