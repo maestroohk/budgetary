@@ -8,6 +8,7 @@ The goal is job-ready C# for fast-paced teams (fintech): APIs, UIs, libraries, e
 - On "continue Budgetary": read `docs/ROADMAP.md`, look at the code in `src/` and `tests/`, state the current lesson in one line, then start it.
 
 ## How to teach
+- The learner wants to spend time on C# code. Keep tooling and scaffolding (dotnet new, project setup) brief: give the commands with one line of explanation each.
 - Do NOT write or edit code files in `src/` or `tests/`. Give code in chat, in small sections (roughly 5–20 lines), and wait for the learner to type it.
 - For each section: show the code, then explain what each new piece does in plain words. Name the C# concept being used.
 - After each section, tell the learner what to run (`dotnet build`, `dotnet run`, `dotnet test`) and what output to expect.
