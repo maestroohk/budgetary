@@ -11,87 +11,52 @@ int transactionCount = 0;
 bool running = true;
 
 
-Console.WriteLine("Welcome to Budgetary!");
-Console.WriteLine("=====================");
+PrintHeader();
 
 
 while (running)
 {
-    Console.WriteLine();
-    Console.WriteLine("1) Add income");
-    Console.WriteLine("2) Add expense");
-    Console.WriteLine("3) Show summary");
-    Console.WriteLine("4) Savings projection");
-    Console.WriteLine("5) Quit");
-    Console.Write("Choose an option: ");
-    
+    PrintMenu();
     string? choice = Console.ReadLine();
 
     switch (choice)
     {
         case "1":
-            Console.Write("Amount: ");
-            if (decimal.TryParse(Console.ReadLine(), out decimal income) && income > 0)
+            
+            if (TryReadAmount("Income amount: ", out decimal income))
             {
                 balance += income;
                 totalIncome += income;
                 transactionCount++;
-                Console.WriteLine($"Added {income:N2} {Currency}.");
-            }
-            else
-            {
-                Console.WriteLine("Enter a positive number, e.g. 250.00");
+                Console.WriteLine($"Added {FormatMoney(income)}.");
             }
             break;
         
         case "2":
-            Console.WriteLine("Amount: ");
-            if (!decimal.TryParse(Console.ReadLine(), out decimal expense) || expense <= 0)
+            if (TryReadAmount("Expense amount: ", out decimal expense))
             {
-                Console.WriteLine("Enter a positive number, e.g. 45.50");
-            }
-            else if (expense > balance)
-            {
-                Console.WriteLine($"Declined: insufficient funds. Balance is {balance:N2} {Currency}");
-            }
-            else
-            {
-                balance -= expense;
-                totalIncome += expense;
-                transactionCount++;
-                Console.WriteLine($"Spent {expense:N2} {Currency}.");
+                if (CanAfford(balance, expense))
+                {
+                    balance -= expense;
+                    totalExpense += expense;
+                    transactionCount++;
+                    Console.WriteLine($"Spent {FormatMoney(expense)}.");
+                }
+                else
+                {
+                    Console.WriteLine($"Declined: insufficient funds. Balance is {FormatMoney(balance)}");
+                }
             }
             break;
         
         case "3":
-            string status = balance switch
-            {
-                0m => "Empty",
-                < LowBalanceWarning => "Low",
-                _ => "Healthy"
-
-            };
-            Console.WriteLine($"Income: {totalIncome, 12:N2} {Currency}");
-            Console.WriteLine($"Expenses: {totalExpense, 12:N2} {Currency}");
-            Console.WriteLine($"Balance: {balance, 12:N2} {Currency}");
-            Console.WriteLine($"Transactions: {transactionCount, 12} {Currency}");
-            Console.WriteLine($"Status: {status, 12} {Currency}");
+            PrintSummary(totalIncome, totalExpense, balance, transactionCount);
             break;
         
         case "4":
-            Console.WriteLine("Monthly saving: ");
-            if (decimal.TryParse(Console.ReadLine(), out decimal monthlySaving) && monthlySaving > 0)
+            if (TryReadAmount("Monthly saving: ", out decimal monthlySaving))
             {
-                decimal projected = balance;
-                for (int month = 1; month <= 12; month++)
-                {
-                    projected += monthlySaving;
-                    Console.WriteLine($"Month {month,2}: {projected,12:N2} {Currency}");
-                }
-            }
-            else
-            {
-                Console.WriteLine("Enter a positive number, e.g. 100.00");
+                PrintProjection(balance, monthlySaving);
             }
             break;
         
@@ -106,3 +71,61 @@ while (running)
 }
 
 Console.WriteLine("Goodbye!");
+
+static void PrintHeader()
+{
+    Console.WriteLine("Welcome to Budgetary!");
+    Console.WriteLine("=====================");
+}
+
+static void PrintMenu()
+{
+    Console.WriteLine();
+    Console.WriteLine("1) Add income");
+    Console.WriteLine("2) Add expense");
+    Console.WriteLine("3) Show summary");
+    Console.WriteLine("4) Savings projection");
+    Console.WriteLine("5) Quit");
+    Console.Write("Choose an option: ");
+}
+
+static string FormatMoney(decimal amount) => $"{amount:N2} {Currency}";
+static bool CanAfford(decimal balance, decimal amount) => amount <= balance;
+
+static bool TryReadAmount(string prompt, out decimal amount)
+{
+    Console.Write(prompt);
+    if (decimal.TryParse(Console.ReadLine(), out amount) && amount > 0)
+    {
+        return true;
+    }
+
+    Console.WriteLine("Enter a positive number, e.g. 250.00");
+    return false;
+}
+
+static string GetStatus(decimal balance) => balance switch
+{
+    0m => "Empty",
+    < LowBalanceWarning => "Low",
+    _ => "Healthy"
+};
+
+static void PrintSummary(decimal income, decimal expenses, decimal balance, int transactionCount)
+{
+    Console.WriteLine($"Income:       {FormatMoney(income),16}");
+    Console.WriteLine($"Expenses:     {FormatMoney(expenses),16}");
+    Console.WriteLine($"Balance:      {FormatMoney(balance),16}");
+    Console.WriteLine($"Transactions: {transactionCount,16}");
+    Console.WriteLine($"Status:       {GetStatus(balance),16}");
+}
+
+static void PrintProjection(decimal startingBalance, decimal monthlySaving, int months = 12)
+{
+    decimal projected = startingBalance;
+    for (int month = 1; month <= months; month++)
+    {
+        projected += monthlySaving;
+        Console.WriteLine($"Month {month, 2}: {FormatMoney(projected), 16}");
+    }
+}
